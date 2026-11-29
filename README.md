@@ -31,7 +31,7 @@ No installation, server, or Git is needed. The project runs by opening `index.ht
 
 ## Checking the work
 
-`check.html` is a self-checker included in this folder. Double-click it to open it in a browser, type a full name, choose `index.html` and `game.js` from the project folder, and click Run the checks. It names anything that does not work yet and shows a completion code for every step that passes. Nothing is uploaded; the files are read on the local computer. The Canvas page Treasure Hunter: Check My Work has the full instructions.
+`check.html` is a self-checker included in this folder. Double-click it to open it in a browser, type a full name, choose `index.html` and `game.js` from the project folder, and click Run the checks. It names anything that does not work yet and shows a completion code for every step that passes. The name must be typed exactly as it appears in Canvas, because the codes belong to that name. After a run, the checker prints a submission line to paste into the Canvas submission. Nothing is uploaded; the files are read on the local computer. The Canvas page Treasure Hunter: Check My Work has the full instructions.
 
 ## Rules for this project
 

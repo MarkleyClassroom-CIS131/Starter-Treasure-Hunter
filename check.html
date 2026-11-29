@@ -38,18 +38,19 @@
   <div class="card">
     <p><strong>What this does.</strong> It runs small tests against your own <code>index.html</code> and <code>game.js</code> and shows which functions behave correctly. It never changes your files. The tests use random values every time, so the only way to pass is for the code to really work.</p>
     <ol>
-      <li>Type your name below.</li>
+      <li>Type the full name exactly as it appears in Canvas.</li>
       <li>Click <strong>Choose files</strong> and select <code>index.html</code> and <code>game.js</code> from your project folder. Hold Ctrl (Windows) or Cmd (Mac) to pick both at once.</li>
       <li>Click <strong>Run the checks</strong>.</li>
       <li>Fix a red item, save your files, choose them again, and run again.</li>
     </ol>
-    <label for="who">Name</label>
-    <input type="text" id="who" maxlength="40" placeholder="First and last name">
+    <label for="who">Name (exactly as it appears in Canvas)</label>
+    <input type="text" id="who" maxlength="40" placeholder="First and last name, as shown in Canvas">
+    <p class="small"><strong>The completion codes belong to this name.</strong> Submitting codes without the name used to get them earns no credit, and a misspelled name makes every code invalid.</p>
     <label for="files">Files</label>
     <input type="file" id="files" multiple accept=".html,.js">
     <div><button id="run" disabled>Run the checks</button></div>
     <p class="small" id="fileinfo">No files chosen yet.</p>
-    <p class="small">If the page freezes, one of your loops never ends. Close the tab, find the loop (a counter that never changes is the usual reason), fix it, and try again. Each step turns green only when every check in it passes. A green step shows a completion code.</p>
+    <p class="small">If the page freezes, one of your loops never ends. Close the tab, find the loop (a counter that never changes is the usual reason), fix it, and try again. Each step turns green only when every check in it passes. A green step shows a completion code. After a run, a ready-to-paste submission line appears at the bottom of the results.</p>
   </div>
 
   <div class="card" id="overallCard" style="display:none"><span id="overall"></span></div>
@@ -1139,13 +1140,14 @@ runBtn.addEventListener("click", async function () {
   try { out = await runAll(chosen.html, chosen.js); }
   catch (e) { host.innerHTML = '<div class="card">The checker could not run: ' + esc(e && e.message ? e.message : e) + "</div>"; runBtn.textContent = "Run the checks"; refreshButton(); return; }
 
-  var total = 0, passed = 0, greenSteps = 0, html = "";
+  var total = 0, passed = 0, greenSteps = 0, html = "", codes = [];
   out.steps.forEach(function (s) {
     var p = s.tests.filter(function (x) { return x.pass; }).length;
     total += s.tests.length; passed += p;
     var all = p === s.tests.length; if (all) { greenSteps++; }
     html += '<div class="card step ' + (all ? "pass" : "fail") + '"><h2><span>' + (s.n === 12 ? "Final: " : "Step " + s.n + ": ") + esc(s.title) + '</span><span class="badge">' + p + " of " + s.tests.length + " passed</span></h2>";
     if (all) {
+      if (name) { codes.push("S" + s.n + ":" + completionCode(name, s.n)); }
       html += name ? '<div>Completion code: <span class="code">' + completionCode(name, s.n) + "</span></div>" : '<div class="small">Type a name at the top and run again to get a completion code.</div>';
     }
     html += '<ul class="tests">';
@@ -1156,7 +1158,19 @@ runBtn.addEventListener("click", async function () {
     });
     html += "</ul></div>";
   });
+  html += '<div class="card"><h2 style="margin:0 0 .3rem;font-size:1.1rem">Submission line</h2>';
+  if (!name) { html += '<p class="small">Type the name from Canvas in the Name box at the top and run again to get the submission line.</p>'; }
+  else if (!codes.length) { html += '<p class="small">No step is fully green yet, so there are no codes to submit.</p>'; }
+  else {
+    html += '<p class="small">Paste this line into the text box of the Canvas submission. It holds the name the codes belong to.</p><textarea id="subline" readonly rows="3" style="width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;padding:.5rem"></textarea><button id="copyline" type="button">Copy the line</button>';
+  }
+  html += '</div>';
   host.innerHTML = html;
+  var sl = document.getElementById("subline");
+  if (sl) {
+    sl.value = "Treasure Hunter | Name: " + name.replace(/\s+/g, " ") + " | " + codes.join(" ");
+    document.getElementById("copyline").addEventListener("click", function () { sl.select(); try { document.execCommand("copy"); this.textContent = "Copied"; } catch (e) { this.textContent = "Select the line and copy it"; } });
+  }
   var oc = document.getElementById("overallCard"); oc.style.display = "block";
   document.getElementById("overall").textContent = passed + " of " + total + " checks passed" + (passed === total ? ". Everything works. Nice work." : ". Fix the red items and run again.");
   runBtn.textContent = "Run the checks"; refreshButton();
